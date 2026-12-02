@@ -18,7 +18,7 @@ void load() {
 // Lewa  = (-1 rzad, -1 kolumna)
 // Prawa = (-1 rzad, 0  kolumna)
 
-short ACC[max_n][max_n];    // Ilosc by zdjac
+int ACC[max_n][max_n];    // Ilosc by zdjac
 int rec(int i, int j) {
     if (A[i][j] == 0) return 0; // Zla komorka
 

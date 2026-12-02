@@ -42,7 +42,7 @@ void load() {
 
 void range_zero(int b, int e);
 void range_add(int b, int e, int v);
-int range_max();
+int  range_max();
 
 std::vector<int> process() {
     std::vector<int> ANS;
@@ -81,22 +81,82 @@ int main() {
 
 // DRZEWO PRZEDZIALOWE
 
-int T[log_nm];
-void print() {
-    //for (int i = 0; i < 20; i++) std::cout << T[i] << ' ';
-    //std::cout << '\n' << std::flush;
+int  T[2 * log_nm];
+int  L[2 * log_nm];
+bool Z[2 * log_nm];
+
+// Dodaj na obu drzewach, tree i lazy
+void apply_add(int p, int v) {
+    T[p] += v; L[p] += v;
 }
-void range_zero(int b, int e) {
-    for (int i = b; i < e; i++) T[i] = 0;
-    print();
+
+// Wyzeruj poddrzewo, zapamietaj w lazy
+void apply_zero(int p) {
+    T[p] = 0; L[p] = 0; Z[p] = true;
 }
-void range_add(int b, int e, int v) {
-    for (int i = b; i < e; i++) T[i] += v;
-    print();
+
+// Zepchnij lazy do dzieci (najpierw zero, potem add)
+void push(int p) {
+    if (Z[p]) {
+        apply_zero(p * 2);
+        apply_zero(p * 2 + 1);
+        Z[p] = false;
+    }
+    if (L[p]) {
+        apply_add(p * 2, L[p]);
+        apply_add(p * 2 + 1, L[p]);
+        L[p] = 0;
+    }
 }
+
+// [b, e]   - niezmienny zakres zapytania
+// v        - wartosc
+// p        - obecny wierzcholek
+// [l, r]   - przedzial wierzcholka
+void range_add(int b, int e, int v, int p, int l, int r) {
+    if (e <= l || r <= b) return;
+    if (b <= l && r <= e) {
+        apply_add(p, v);
+        return;
+    }
+
+    push(p);
+    int m = (l + r) / 2;
+
+    range_add(b, e, v, p * 2, l, m);
+    range_add(b, e, v, p * 2 + 1, m, r);
+
+    T[p] = std::max(T[p * 2], T[p * 2 + 1]);
+}
+
+void range_zero(int b, int e, int p, int l, int r) {
+    if (e <= l || r <= b) return;
+    if (b <= l && r <= e) {
+        apply_zero(p);
+        return;
+    }
+
+    push(p);
+    int m = (l + r) / 2;
+
+    range_zero(b, e, p * 2, l, m);
+    range_zero(b, e, p * 2 + 1, m, r);
+
+    T[p] = std::max(T[p * 2], T[p * 2 + 1]);
+}
+
+// Max w wierzcholku zawsze
 int range_max() {
-    int m = 0;
-    for (int i = 0; i < log_nm; i++) m = std::max(m, T[i]);
-    print();
-    return m;
+    return T[1];
+}
+
+// Wrappery
+void range_add(int b, int e, int v) {
+    if (b >= e) return;
+    range_add(b, e, v, 1, 0, log_nm);
+}
+
+void range_zero(int b, int e) {
+    if (b >= e) return;
+    range_zero(b, e, 1, 0, log_nm);
 }
