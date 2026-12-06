@@ -1,5 +1,3 @@
-// This is in fact longest decreasing subsequence
-
 #include <bits/stdc++.h>
 constexpr int max_n = 2 * 100000;
 constexpr int log_n = 1 << 18;
